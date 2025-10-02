@@ -1,0 +1,40 @@
+<h2>จัดการลูกค้า</h2>
+
+<% if (customers.length === 0) { %>
+  <div class="alert alert-info">ยังไม่มีลูกค้าในระบบ</div>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>ชื่อผู้ใช้</th>
+          <th>อีเมล</th>
+          <th>เบอร์โทร</th>
+          <th>Line ID</th>
+          <th>ที่อยู่</th>
+          <th>จัดการ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% customers.forEach(cust => { %>
+          <tr>
+            <td><%= cust.customer_id %></td>
+            <td><%= cust.username %></td>
+            <td><%= cust.email %></td>
+            <td><%= cust.phone %></td>
+            <td><%= cust.line_id || '-' %></td>
+            <td><%= cust.address?.substring(0, 30) || '-' %><% if (cust.address && cust.address.length > 30) { %>...<% } %></td>
+            <td>
+              <form method="POST" action="/admin/customers/delete/<%= cust.customer_id %>" 
+                    style="display:inline;" 
+                    onsubmit="return confirm('ลบลูกค้านี้หรือไม่?')">
+                <button type="submit" class="btn btn-sm btn-danger">ลบ</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

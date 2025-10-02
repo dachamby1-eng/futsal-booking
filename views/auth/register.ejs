@@ -1,0 +1,41 @@
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header text-center">
+        <h3>สมัครสมาชิก</h3>
+      </div>
+      <div class="card-body">
+        <form action="/register" method="POST">
+          <div class="mb-3">
+            <label class="form-label">ชื่อผู้ใช้</label>
+            <input type="text" name="username" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">รหัสผ่าน</label>
+            <input type="password" name="password" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">ที่อยู่</label>
+            <textarea name="address" class="form-control" rows="2" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">อีเมล</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">เบอร์โทรศัพท์</label>
+            <input type="text" name="phone" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">ไอดีไลน์ (Line ID)</label>
+            <input type="text" name="line_id" class="form-control" placeholder="@yourlineid">
+          </div>
+          <button type="submit" class="btn btn-success w-100">สมัครสมาชิก</button>
+          <div class="text-center mt-3">
+            มีบัญชีแล้ว? <a href="/login">เข้าสู่ระบบ</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

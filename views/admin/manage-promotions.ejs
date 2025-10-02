@@ -1,0 +1,64 @@
+
+
+<h2>จัดการโปรโมชั่น</h2>
+
+<!-- ฟอร์มเพิ่มโปรโมชั่น -->
+<div class="card mb-4">
+  <div class="card-header">เพิ่มโปรโมชั่นใหม่</div>
+  <div class="card-body">
+    <form method="POST" action="/admin/promotions/add">
+      <div class="row g-2">
+        <div class="col-md-3">
+          <input type="text" name="title" class="form-control" placeholder="ชื่อโปรโมชั่น" required>
+        </div>
+        <div class="col-md-2">
+          <input type="number" name="discount_percent" class="form-control" placeholder="ส่วนลด (%)" min="1" max="100" required>
+        </div>
+        <div class="col-md-2">
+          <input type="date" name="start_date" class="form-control" required>
+        </div>
+        <div class="col-md-2">
+          <input type="date" name="end_date" class="form-control" required>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-success w-100">เพิ่ม</button>
+        </div>
+      </div>
+      <div class="mt-2">
+        <textarea name="description" class="form-control" placeholder="รายละเอียดโปรโมชั่น" rows="2"></textarea>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ตารางโปรโมชั่น -->
+<% if (promos.length === 0) { %>
+  <div class="alert alert-info">ยังไม่มีโปรโมชั่น</div>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table table-bordered">
+      <thead class="table-light">
+        <tr>
+          <th>ชื่อโปรโมชั่น</th>
+          <th>ส่วนลด</th>
+          <th>ช่วงเวลา</th>
+          <th>จัดการ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% promos.forEach(p => { %>
+          <tr>
+            <td><%= p.title %></td>
+            <td><%= p.discount_percent %>%</td>
+            <td><%= p.start_date %> ถึง <%= p.end_date %></td>
+            <td>
+              <form method="POST" action="/admin/promotions/delete/<%= p.promo_id %>" onsubmit="return confirm('ลบโปรโมชั่นนี้หรือไม่?')">
+                <button type="submit" class="btn btn-sm btn-danger">ลบ</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

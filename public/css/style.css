@@ -1,0 +1,33 @@
+/* public/css/style.css */
+body {
+  font-family: 'Sarabun', sans-serif;
+}
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.time-slot {
+  width: 100%;
+  text-align: center;
+  padding: 6px 4px;
+  font-size: 0.85rem;
+}
+
+.time-slot.booked {
+  background-color: #e9ecef !important;
+  color: #6c757d !important;
+  cursor: not-allowed;
+}
+
+.time-slot.selected {
+  background-color: #0d6efd !important;
+  color: white !important;
+}
+.time-slot.selected {
+  background-color: #28a745 !important;
+  color: white !important;
+  border-color: #28a745 !important;
+}

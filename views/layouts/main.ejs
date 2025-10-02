@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= locals.title || 'ระบบจองสนามฟุตบอลหญ้าเทียม' %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+      <a class="navbar-brand" href="/">Futsal Booking</a>
+      <div class="navbar-nav ms-auto">
+        <% if (!user) { %>
+          <a class="nav-link" href="/login">เข้าสู่ระบบ</a>
+          <a class="nav-link" href="/register">สมัครสมาชิก</a>
+        <% } else if (user.role === 'admin') { %>
+          <a class="nav-link" href="/admin/dashboard">แดชบอร์ดแอดมิน</a>
+          <a class="nav-link" href="/admin/promotions">โปรโมชั่น</a>
+          <a class="nav-link" href="/logout">ออกจากระบบ</a>
+        <% } else if (user.role === 'customer') { %>
+          <a class="nav-link" href="/customer/dashboard">แดชบอร์ดลูกค้า</a>
+          <a class="nav-link" href="/customer/book">จองสนาม</a>
+          <a class="nav-link" href="/customer/my-bookings">การจองของฉัน</a>
+          <a class="nav-link" href="/logout">ออกจากระบบ</a>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container mt-4">
+    <%- body %>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

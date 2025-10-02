@@ -1,0 +1,92 @@
+<h2>การจองของฉัน</h2>
+
+<!-- ข้อมูลพร้อมเพย์ -->
+<div class="alert alert-info mb-4">
+  <h5>ชำระเงินผ่านพร้อมเพย์</h5>
+  <p><strong>ชื่อบัญชี:</strong> <%= promptpay.name %></p>
+  <p><strong>เบอร์โทร:</strong> <%= promptpay.number %></p>
+  <img src="https://promptpay.io/<%= promptpay.number %>.png" 
+       alt="QR Code พร้อมเพย์" 
+       class="img-fluid" 
+       style="max-width: 200px; border: 1px solid #ddd; padding: 10px;">
+  <p class="mt-2"><small>สแกน QR Code แล้วชำระเงินตามยอดด้านล่าง</small></p>
+</div>
+
+<% if (bookings.length === 0) { %>
+  <div class="alert alert-info">คุณยังไม่มีการจองสนาม</div>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table table-bordered">
+      <thead class="table-light">
+        <tr>
+          <th>สนาม</th>
+          <th>วันที่</th>
+          <th>ช่วงเวลา</th>
+          <th>ยอดชำระ</th>
+          <th>สถานะ</th>
+          <th>การชำระเงิน</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% bookings.forEach(booking => { %>
+          <tr>
+            <td><%= booking.field_name %></td>
+            <td><%= booking.booking_date %></td>
+            <td><%= booking.time_slots %></td>
+            <td>
+            <% if (booking.total_amount !== null) { %>
+              <strong class="text-success"><%= booking.total_amount.toLocaleString('th-TH', { style: 'currency', currency: 'THB' }) %></strong>
+              <% if (booking.discount_percent > 0) { %>
+                <br><small class="text-info">ใช้โปรโมชั่น: ลด <%= booking.discount_percent %>%</small>
+              <% } %>
+            <% } else { %>
+              <span class="text-muted">-</span>
+            <% } %>
+          </td>
+            <td>
+              <% if (booking.combined_status === 'confirmed') { %>
+                <span class="badge bg-success">ยืนยันแล้ว</span>
+              <% } else if (booking.combined_status === 'pending') { %>
+                <span class="badge bg-warning text-dark">รออนุมัติ</span>
+              <% } else { %>
+                <span class="badge bg-secondary">ยกเลิก</span>
+              <% } %>
+            </td>
+            <td>
+              <% if (booking.combined_status === 'pending') { %>
+                <% 
+                  // ตรวจสอบว่าแจ้งชำระแล้วหรือยัง
+                  const hasPayment = booking.payment_status && booking.payment_proof;
+                %>
+                
+                <% if (hasPayment) { %>
+                  <!-- แสดงสถานะรออนุมัติ + สลิป -->
+                  <span class="badge bg-warning text-dark">รออนุมัติ</span>
+                  <br>
+                  <a href="<%= booking.payment_proof %>" target="_blank" class="btn btn-sm btn-outline-primary mt-1">ดูสลิป</a>
+                <% } else { %>
+                  <!-- แสดงฟอร์มแจ้งชำระ -->
+                  <form action="/customer/payment/<%= booking.main_booking_id %>" method="POST" enctype="multipart/form-data">
+                    <div class="mb-2">
+                      <select name="payment_method" class="form-select" required>
+                        <option value="">วิธีชำระ</option>
+                        <option value="promptpay">พร้อมเพย์</option>
+                        <option value="bank_transfer">โอนเงิน</option>
+                      </select>
+                    </div>
+                    <div class="mb-2">
+                      <input type="file" name="payment_proof" class="form-control" accept="image/*" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">แจ้งชำระเงิน</button>
+                  </form>
+                <% } %>
+              <% } else { %>
+                <span class="text-muted">-</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

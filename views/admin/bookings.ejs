@@ -1,0 +1,87 @@
+<h2>ตรวจสอบการจองสนาม</h2>
+
+<% if (bookings.length === 0) { %>
+  <div class="alert alert-info">ยังไม่มีการจอง</div>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table table-bordered">
+      <thead class="table-light">
+        <tr>
+          <th>รหัสจอง</th>
+          <th>ลูกค้า</th>
+          <th>สนาม</th>
+          <th>วันที่</th>
+          <th>ช่วงเวลา</th>
+          <th>ยอดรวม</th>
+          <th>สถานะ</th>
+          <th>การชำระเงิน</th>
+          <th>จัดการ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% bookings.forEach(booking => { %>
+          <tr>
+            <td>#<%= booking.main_booking_id %></td>
+            <td><%= booking.customer_name %></td>
+            <td><%= booking.field_name %></td>
+            <td><%= booking.booking_date %></td>
+            <td><%= booking.time_slots %></td>
+            <td>
+            <% if (booking.final_amount !== null) { %>
+                <strong class="text-success">
+                <%= Number(booking.final_amount).toLocaleString('th-TH', { style: 'currency', currency: 'THB' }) %>
+                </strong>
+                <% if (booking.promo_title) { %>
+                <br><small class="text-info">ใช้โปรโมชั่น: <%= booking.promo_title %></small>
+                <% } %>
+            <% } else { %>
+                <span class="text-muted">-</span>
+            <% } %>
+            </td>
+
+            <td>
+              <% if (booking.combined_status === 'confirmed') { %>
+                <span class="badge bg-success">ยืนยันแล้ว</span>
+              <% } else if (booking.combined_status === 'pending') { %>
+                <span class="badge bg-warning text-dark">รออนุมัติ</span>
+              <% } else { %>
+                <span class="badge bg-secondary">ยกเลิก</span>
+              <% } %>
+            </td>
+            <td>
+              <% if (booking.payment_status) { %>
+                <% if (booking.payment_status === 'paid') { %>
+                  <span class="badge bg-success">ชำระแล้ว</span>
+                <% } else if (booking.payment_status === 'pending') { %>
+                  <span class="badge bg-warning text-dark">รออนุมัติ</span>
+                  <br>
+                  <% if (booking.payment_proof) { %>
+                    <a href="<%= booking.payment_proof %>" target="_blank" class="btn btn-sm btn-outline-primary mt-1">ดูสลิป</a>
+                  <% } %>
+                <% } else { %>
+                  <span class="badge bg-danger">ล้มเหลว</span>
+                <% } %>
+              <% } else { %>
+                <span class="text-muted">-</span>
+              <% } %>
+            </td>
+            <td>
+              <% if (booking.combined_status === 'pending') { %>
+                <form method="POST" action="/admin/bookings/confirm/<%= booking.main_booking_id %>" style="display:inline;">
+                  <button type="submit" class="btn btn-sm btn-success">ยืนยัน</button>
+                </form>
+                <form method="POST" action="/admin/bookings/cancel/<%= booking.main_booking_id %>" 
+                      style="display:inline;" 
+                      onsubmit="return confirm('ยกเลิกการจองนี้หรือไม่?')">
+                  <button type="submit" class="btn btn-sm btn-danger">ยกเลิก</button>
+                </form>
+              <% } else { %>
+                <span class="text-muted">-</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

@@ -1,0 +1,236 @@
+<h2>จองสนามฟุตบอลหญ้าเทียม</h2>
+
+<!-- แสดงโปรโมชั่นพิเศษ -->
+<% if (promotions && promotions.length > 0) { %>
+  <div class="alert alert-success">
+    <h5>โปรโมชั่นพิเศษวันนี้!</h5>
+    <div class="row g-2">
+      <% promotions.forEach(promo => { %>
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-body p-2">
+              <div class="form-check">
+                <input class="form-check-input promo-radio" type="radio" 
+                       name="global_promo" 
+                       id="promo_<%= promo.promo_id %>" 
+                       value="<%= promo.promo_id %>"
+                       onchange="applyGlobalPromo(<%= promo.promo_id %>, <%= promo.discount_percent %>)">
+                <label class="form-check-label" for="promo_<%= promo.promo_id %>">
+                  <strong><%= promo.title %></strong> 
+                  - ลด <span class="text-danger"><%= promo.discount_percent %>%</span>
+                  <% if (promo.description) { %>
+                    <br><small><%= promo.description %></small>
+                  <% } %>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+    <small class="text-muted">* เลือกได้ 1 โปรโมชั่นเท่านั้น</small>
+  </div>
+<% } %>
+
+<!-- ฟอร์มค้นหา -->
+<form method="GET" class="mb-4">
+  <div class="input-group">
+    <input type="text" name="q" class="form-control" 
+           placeholder="ค้นหาชื่อสนามหรือรายละเอียด..." 
+           value="<%= locals.q || '' %>">
+    <button class="btn btn-outline-secondary" type="submit">ค้นหา</button>
+    <% if (locals.q) { %>
+      <a href="/customer/book" class="btn btn-outline-secondary">ล้างการค้นหา</a>
+    <% } %>
+  </div>
+</form>
+
+<!-- แสดงรายการสนาม -->
+<% if (fields.length === 0) { %>
+  <div class="alert alert-warning">ไม่พบสนามที่ว่าง</div>
+<% } else { %>
+  <div class="row">
+    <% fields.forEach(field => { %>
+      <div class="col-md-4 mb-4">
+        <div class="card h-100">
+          <% if (field.image_url) { %>
+            <img src="<%= field.image_url %>" class="card-img-top" style="height: 180px; object-fit: cover;" alt="<%= field.field_name %>">
+          <% } %>
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">
+              <%= field.field_name %>
+              <span class="badge bg-primary ms-2">
+                <%= field.price_per_hour ? 
+                  field.price_per_hour.toLocaleString('th-TH', { style: 'currency', currency: 'THB' }) : 
+                  '฿300.00' 
+                %>/ชม.
+              </span>
+            </h5>
+            
+            <!-- แสดงเวลาที่ถูกจองแล้ว -->
+            <% if (bookedSlots && bookedSlots[field.field_id]) { %>
+              <div class="mb-2">
+                <small class="text-muted">เวลาที่ถูกจองแล้ว:</small>
+                <div>
+                  <% bookedSlots[field.field_id].forEach(slot => { %>
+                    <span class="badge bg-light text-dark border me-1"><%= slot.start_time %> - <%= slot.end_time %></span>
+                  <% }) %>
+                </div>
+              </div>
+            <% } %>
+            
+            <p class="card-text flex-grow-1"><%= field.description || 'ไม่มีรายละเอียด' %></p>
+            
+            <!-- ฟอร์มจอง -->
+            <form id="booking-form-<%= field.field_id %>" 
+                action="/customer/book" 
+                method="POST" 
+                class="mt-auto"
+                data-price="<%= field.price_per_hour || 300 %>"
+                onsubmit="return validateTimeSelection(<%= field.field_id %>)">
+              <input type="hidden" name="field_id" value="<%= field.field_id %>">
+              <input type="hidden" name="promo_id" id="promo-input-<%= field.field_id %>">
+              <input type="hidden" name="booking_date" value="<%= new Date().toISOString().split('T')[0] %>">
+              
+              <!-- ตารางเลือกเวลา -->
+              <div class="mb-3">
+                <label class="form-label">เลือกช่วงเวลา (16:00 - 23:59)</label>
+                <div class="time-grid" id="time-grid-<%= field.field_id %>">
+                  <% for (let h = 16; h <= 23; h++) {
+                      const start = `${h.toString().padStart(2, '0')}:00`;
+                      const end = `${h.toString().padStart(2, '0')}:59`;
+                      let isBooked = false;
+                      if (bookedSlots && bookedSlots[field.field_id]) {
+                        bookedSlots[field.field_id].forEach(booked => {
+                          if (start < booked.end_time && end > booked.start_time) isBooked = true;
+                        });
+                      }
+                  %>
+                    <button type="button" 
+                            class="btn btn-outline-primary time-slot <%= isBooked ? 'disabled booked' : 'available' %>" 
+                            data-start="<%= start %>" 
+                            data-end="<%= end %>"
+                            data-slot="<%= start %>-<%= end %>"
+                            onclick="toggleTimeSlot(<%= field.field_id %>, this)"
+                            <%= isBooked ? 'disabled' : '' %>>
+                      <%= start %> - <%= end %>
+                      <% if (isBooked) { %>
+                        <span class="badge bg-danger ms-1">จองแล้ว</span>
+                      <% } %>
+                    </button>
+                  <% } %>
+                </div>
+                
+                <!-- hidden input เก็บเวลาที่เลือก -->
+                <div id="selected-slots-<%= field.field_id %>"></div>
+              </div>
+              
+              <!-- แสดงยอดรวม -->
+              <div class="alert alert-info small">
+                ยอดรวม: <strong><span id="amount-<%= field.field_id %>">0.00</span> บาท</strong>
+                <span id="discount-<%= field.field_id %>" class="text-success d-block"></span>
+                <small id="selected-info-<%= field.field_id %>" class="text-muted d-block mt-1">ยังไม่ได้เลือกเวลา</small>
+              </div>
+              
+              <button type="submit" class="btn btn-success w-100" id="submit-btn-<%= field.field_id %>" disabled>จองสนามนี้</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<style>
+.time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.time-slot { width: 100%; text-align: center; padding: 6px 4px; font-size: 0.85rem; }
+.time-slot.booked { background-color: #e9ecef !important; color: #6c757d !important; cursor: not-allowed; }
+.time-slot.selected { background-color: #0d6efd !important; color: white !important; }
+</style>
+
+<script>
+let globalPromo = null;
+const selectedSlots = {};
+
+function applyGlobalPromo(promoId, discountPercent) {
+  globalPromo = { id: promoId, discount: discountPercent };
+  document.querySelectorAll('[id^="booking-form-"]').forEach(form => {
+    const fieldId = form.id.replace('booking-form-', '');
+    if (selectedSlots[fieldId]?.length) {
+      const pricePerHour = parseFloat(form.dataset.price) || 300;
+      calculateTotal(fieldId, pricePerHour);
+    }
+  });
+}
+
+function toggleTimeSlot(fieldId, button) {
+  if (!selectedSlots[fieldId]) selectedSlots[fieldId] = [];
+  const slotValue = button.dataset.slot;
+  const isSelected = button.classList.contains('selected');
+  
+  if (isSelected) {
+    button.classList.remove('selected');
+    selectedSlots[fieldId] = selectedSlots[fieldId].filter(s => s !== slotValue);
+  } else {
+    button.classList.add('selected');
+    selectedSlots[fieldId].push(slotValue);
+  }
+  
+  const container = document.getElementById(`selected-slots-${fieldId}`);
+  container.innerHTML = '';
+  selectedSlots[fieldId].forEach(slot => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'selected_slots[]';
+    input.value = slot;
+    container.appendChild(input);
+  });
+  
+  const info = document.getElementById(`selected-info-${fieldId}`);
+  const btn = document.getElementById(`submit-btn-${fieldId}`);
+  if (!selectedSlots[fieldId].length) {
+    info.textContent = 'ยังไม่ได้เลือกเวลา';
+    btn.disabled = true;
+  } else {
+    info.textContent = `เลือกแล้ว: ${selectedSlots[fieldId].join(', ')}`;
+    btn.disabled = false;
+  }
+  
+  const pricePerHour = parseFloat(document.getElementById(`booking-form-${fieldId}`).dataset.price) || 300;
+  calculateTotal(fieldId, pricePerHour);
+  
+  if (globalPromo) document.getElementById(`promo-input-${fieldId}`).value = globalPromo.id;
+}
+
+function calculateTotal(fieldId, pricePerHour) {
+  const hours = selectedSlots[fieldId]?.length || 0;
+  if (!hours) {
+    document.getElementById(`amount-${fieldId}`).textContent = '0.00';
+    document.getElementById(`discount-${fieldId}`).textContent = '';
+    return;
+  }
+  let total = 0;
+  let discount = 0;
+
+  if (globalPromo?.discount > 0) {
+    const firstHourPrice = pricePerHour * (1 - globalPromo.discount / 100);
+    const remaining = hours - 1;
+    total = firstHourPrice + remaining * pricePerHour;
+    discount = pricePerHour * (globalPromo.discount / 100);
+    document.getElementById(`discount-${fieldId}`).textContent = `ส่วนลด ${globalPromo.discount}% สำหรับ 1 ชั่วโมงแรก: -${discount.toFixed(2)} บาท`;
+  } else {
+    total = hours * pricePerHour;
+    document.getElementById(`discount-${fieldId}`).textContent = '';
+  }
+
+  document.getElementById(`amount-${fieldId}`).textContent = total.toFixed(2);
+}
+
+function validateTimeSelection(fieldId) {
+  if (!selectedSlots[fieldId]?.length) {
+    alert('กรุณาเลือกอย่างน้อย 1 ช่วงเวลา');
+    return false;
+  }
+  return true;
+}
+</script>

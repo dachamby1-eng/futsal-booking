@@ -1,0 +1,21 @@
+<h2>ยินดีต้อนรับ, คุณ <%= user.username %>!</h2>
+<p>คุณสามารถจองสนาม ตรวจสอบการจอง หรือแจ้งชำระเงินได้ที่นี่</p>
+
+<div class="row mt-4">
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <h5 class="card-title">จองสนาม</h5>
+        <a href="/customer/book" class="btn btn-primary">เริ่มจอง</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <h5 class="card-title">การจองของฉัน</h5>
+        <a href="/customer/my-bookings" class="btn btn-info text-white">ดูทั้งหมด</a>
+      </div>
+    </div>
+  </div>
+</div>
